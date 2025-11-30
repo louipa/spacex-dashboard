@@ -1,5 +1,5 @@
 // https://github.com/amir734jj/threejs-earth-satellites/blob/master/src/components/Earth.js
-import { useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLoader, useFrame, useThree } from "@react-three/fiber";
 import { TextureLoader } from "three";
 import { OrbitControls } from "@react-three/drei";
@@ -31,31 +31,59 @@ function latLonToCartesian(lat: number, lon: number, radius: number) {
   return new THREE.Vector3(x, y, z);
 }
 
-function Satellite({
-  starlink,
-  hovered = false,
-  onClick,
+function Satellites({
+  starlinkPositions,
+  hoveredId,
+  onStarlinkClick,
 }: {
-  starlink: Starlink;
-  hovered?: boolean;
-  onClick: () => void;
+  starlinkPositions: { position: THREE.Vector3; id: string }[];
+  hoveredId: string | null;
+  onStarlinkClick: (id: string) => void;
 }) {
-  const position = latLonToCartesian(
-    starlink.latitude!,
-    starlink.longitude!,
-    EARTH_RADIUS + starlink.height_km!
-  );
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+
+  const geometry = useMemo(() => new THREE.SphereGeometry(20, 8, 8), []);
+  const material = useMemo(() => new THREE.MeshPhongMaterial({}), []);
+
+  useLayoutEffect(() => {
+    if (meshRef.current === null) return;
+
+    starlinkPositions.forEach((s, i) => {
+      const m = new THREE.Matrix4();
+
+      const scale =
+        hoveredId === s.id ? SATELLITE_HOVER_SCALE : SATELLITE_DEFAULT_SCALE;
+
+      m.compose(
+        s.position,
+        new THREE.Quaternion(),
+        new THREE.Vector3(scale, scale, scale)
+      );
+
+      meshRef.current!.setMatrixAt(i, m);
+
+      const color = new THREE.Color(
+        hoveredId === s.id ? SATELLITE_COLOR_HOVER : SATELLITE_COLOR
+      );
+
+      meshRef.current!.setColorAt(i, color);
+    });
+    meshRef.current.instanceColor!.needsUpdate = true;
+    meshRef.current.instanceMatrix.needsUpdate = true;
+  }, [starlinkPositions, hoveredId]);
+
   return (
-    <mesh
-      position={position}
-      scale={hovered ? SATELLITE_HOVER_SCALE : SATELLITE_DEFAULT_SCALE}
-      onClick={onClick}
-    >
-      <sphereGeometry args={[20, 8, 8]} />
-      <meshPhongMaterial
-        color={hovered ? SATELLITE_COLOR_HOVER : SATELLITE_COLOR}
-      />
-    </mesh>
+    <instancedMesh
+      ref={meshRef}
+      args={[geometry, material, starlinkPositions.length]}
+      onClick={(e) => {
+        const id = e.instanceId;
+        if (id === undefined) return;
+        const starlink = starlinkPositions[id];
+        if (starlink === undefined) return;
+        onStarlinkClick(starlink.id);
+      }}
+    ></instancedMesh>
   );
 }
 
@@ -70,9 +98,20 @@ export function Earth({
     EarthDayMap.src,
   ]);
 
-  const [closestSatellite, setClosestSatellite] = useState<Starlink | null>(
+  const [closestStarlinkId, setClosestStarlinkId] = useState<string | null>(
     null
   );
+
+  const starlinkPositions = useMemo(() => {
+    return starlinks.map((starlink) => ({
+      position: latLonToCartesian(
+        starlink.latitude!,
+        starlink.longitude!,
+        EARTH_RADIUS + starlink.height_km!
+      ),
+      id: starlink.id,
+    }));
+  }, [starlinks]);
 
   const earthRef = useRef<THREE.Mesh>(null);
 
@@ -86,22 +125,23 @@ export function Earth({
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(pointer, camera);
 
-    setClosestSatellite(null);
+    setClosestStarlinkId(null);
     let closestDistance = Infinity;
 
-    starlinks.forEach((starlink) => {
-      const position = latLonToCartesian(
-        starlink.latitude,
-        starlink.longitude,
-        EARTH_RADIUS + starlink.height_km
-      );
-      const distance = raycaster.ray.distanceToPoint(position);
+    starlinkPositions.forEach((starlink) => {
+      const distance = raycaster.ray.distanceToPoint(starlink.position);
       if (distance < closestDistance && distance < SATELLITE_MAX_DISTANCE) {
         closestDistance = distance;
-        setClosestSatellite(starlink);
+        setClosestStarlinkId(starlink.id);
       }
     });
   });
+
+  const handleStarlinkClick = (id: string) => {
+    const starlink = starlinks.find((starlink) => starlink.id === id);
+    if (starlink === undefined) return;
+    onStarlinkClick(starlink);
+  };
 
   return (
     <group>
@@ -124,16 +164,11 @@ export function Earth({
           zoomSpeed={0.5}
         />
         <group>
-          {starlinks.map((starlink) => {
-            return (
-              <Satellite
-                key={starlink.id}
-                starlink={starlink}
-                hovered={closestSatellite?.id === starlink.id}
-                onClick={() => onStarlinkClick(starlink)}
-              />
-            );
-          })}
+          <Satellites
+            starlinkPositions={starlinkPositions}
+            hoveredId={closestStarlinkId}
+            onStarlinkClick={handleStarlinkClick}
+          />
         </group>
       </mesh>
     </group>

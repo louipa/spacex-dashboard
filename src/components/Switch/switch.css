@@ -1,0 +1,35 @@
+/* https://uiverse.io/nikk7007/smooth-fox-6 */
+
+input {
+    --false: #3a633b;
+    --true: #00ff00;
+}
+
+input[type=checkbox] {
+    appearance: none;
+    height: 2rem;
+    width: 4rem;
+    background-color: var(--background);
+    position: relative;
+    border-radius: .2em;
+    cursor: pointer;
+}
+
+input[type=checkbox]::before {
+    content: '';
+    display: block;
+    height: 1.9em;
+    width: 1.9em;
+    transform: translate(-50%, -50%);
+    position: absolute;
+    top: 50%;
+    left: calc(1.9em/2 + .3em);
+    background-color: var(--false);
+    border-radius: .2em;
+    transition: .3s ease;
+}
+
+input[type=checkbox]:checked::before {
+    background-color: var(--true);
+    left: calc(100% - (1.9em/2 + .3em));
+}

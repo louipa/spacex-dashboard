@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="silk">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased monitor`}
       >
         <AppProvider>{children}</AppProvider>
       </body>

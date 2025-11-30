@@ -13,10 +13,10 @@ export interface Starlink {
   spaceTrack: SpaceTrack;
   launch: string;
   version: string;
-  height_km: number;
-  latitude: number;
-  longitude: number;
-  velocity_kms: number;
+  height_km: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  velocity_kms: number | null;
   id: string;
 }
 

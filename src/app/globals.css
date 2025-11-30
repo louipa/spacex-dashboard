@@ -1,63 +1,91 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@import "./crt.css";
 
-/* https://daisyui.com/theme-generator/#theme=eJyVlP1ugyAUxV-FmCzZkpbwpcLehuq1JaViwGbdlr37UNfqStdmf3Lu79wDV_Aza_UBstcsGLvPVlnlrPPrUO1gVK3Z7voor9dTYaMDrCkhseT2tto9q_IJEUwIz1FR4lK-XMNsCecTLCkqKBYsgfkSJg_gyrU9tP3FIO4YOm8O2r9fWMYxm3bOhEJMCsxv4EmEEpixwcZykiNKSyzE0hcgOup_BF0MSVTJsZqiaJxtTrD6laSrakk_iJnoJEPKcwYpKKJSYbV0tXDsvbZzyDBgRG4gaec738K0jVuAmKuBpVRIxATFhbyGk-78gSkc43lDmEPOsySKxHPyAsvyBp_ksAe-N-1b027THEpkjiS5waa39o4HvHd-vhE5piMoqUCMYV4mbDqpPzxe1-YY4vWzUPVjBvNwWJYaA7aOOsH5VWXjTlGnZzWYD1g2Gh7Hr9rcaS5snK9hjO1Oo1BD1--GtuOqdSYMvx8SVzU0-mjjkRptA6yyzkMDPsRHs__Rvr4BnIxWfQ */
-@plugin "daisyui/theme" {
-  name: "silk";
-  default: true;
-  prefersdark: false;
-  color-scheme: "light";
-  --color-base-100: oklch(97% 0.0035 67.78);
-  --color-base-200: oklch(95% 0.0081 61.42);
-  --color-base-300: oklch(90% 0.0081 61.42);
-  --color-base-content: oklch(40% 0.0081 61.42);
-  --color-primary: oklch(23.27% 0.0249 284.3);
-  --color-primary-content: oklch(94.22% 0.2505 117.44);
-  --color-secondary: oklch(23.27% 0.0249 284.3);
-  --color-secondary-content: oklch(73.92% 0.2135 50.94);
-  --color-accent: oklch(23.27% 0.0249 284.3);
-  --color-accent-content: oklch(88.92% 0.2061 189.9);
-  --color-neutral: oklch(20% 0 0);
-  --color-neutral-content: oklch(80% 0.0081 61.42);
-  --color-info: oklch(80.39% 0.1148 241.68);
-  --color-info-content: oklch(30.39% 0.1148 241.68);
-  --color-success: oklch(83.92% 0.0901 136.87);
-  --color-success-content: oklch(23.92% 0.0901 136.87);
-  --color-warning: oklch(83.92% 0.1085 80);
-  --color-warning-content: oklch(43.92% 0.1085 80);
-  --color-error: oklch(75.1% 0.1814 22.37);
-  --color-error-content: oklch(35.1% 0.1814 22.37);
-  --radius-selector: 2rem;
-  --radius-field: 0.5rem;
-  --radius-box: 1rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 2px;
-  --depth: 1;
-  --noise: 0;
-}
+
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #031e11;
 }
 
 body {
   background: var(--background);
-  color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+html {
+  background-color: black;
+}
+
+/* AI Generated Table Styles */
+.retro-table {
+  @apply w-full border-collapse font-mono;
+}
+
+.retro-table-header {
+  @apply text-left py-3 px-4 text-green-400 font-bold tracking-widest uppercase text-sm border-r border-green-500/20 last:border-r-0 bg-black/20;
+}
+
+.retro-table-row {
+  @apply border-b border-green-500/20 transition-colors;
+}
+
+.retro-table-row-even {
+  @apply bg-black/20 hover:bg-black/30;
+}
+
+.retro-table-row-odd {
+  @apply bg-black/10 hover:bg-black/20;
+}
+
+.retro-table-cell {
+  @apply py-2 px-4 text-green-400/90 tracking-wide border-r border-green-500/10 last:border-r-0;
+}
+
+.retro-button {
+  @apply border border-green-500/40 rounded px-3 py-1 hover:bg-green-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors;
+}
+
+.retro-input {
+  @apply border border-green-500/40 bg-black/40 text-green-400 p-1 rounded w-16 font-mono focus:outline-none focus:ring-1 focus:ring-green-500/60;
+}
+
+.retro-text {
+  @apply text-green-400 font-mono;
+}
+
+.retro-text-secondary {
+  @apply text-green-400/80 font-mono tracking-wider text-sm;
+}
+
+.panel {
+  @apply border border-green-500/40 p-4;
+}
+
+.panel-dark {
+  @apply bg-black/40 border border-green-500/40 p-4;
+}
+
+.panel-map {
+  @apply border border-green-500/40 relative overflow-hidden;
+}
+
+.panel-rocket {
+  @apply border border-green-500/40;
+}
+
+.dashboard {
+  @apply gap-6 grid grid-cols-3 grid-rows-4;
+  grid-template-rows: auto auto auto auto;
+  grid-template-columns: 1fr 0.5fr 1fr;
+}
+
+@media (max-width: 1090px) {
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.modal-box {
+  @apply border border-green-500/40 p-4;
 }

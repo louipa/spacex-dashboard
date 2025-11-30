@@ -21,10 +21,10 @@ export function Dialog({
 
   return (
     <dialog ref={dialogRef} className="modal" onCancel={onClose}>
-      <div className="modal-box flex-col">
+      <div className="modal-box flex-col w-80 h-80">
         {children}
         <div className="modal-action flex justify-end">
-          <button className="btn" onClick={onClose}>
+          <button className="btn btn-primary cursor-pointer" onClick={onClose}>
             Close
           </button>
         </div>
