@@ -7,6 +7,7 @@ import * as THREE from "three";
 
 import EarthDayMap from "@/assets/earth-texture.jpg";
 import { Starlink } from "@/api/starlink/starlink-query-keys";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 // Earth radius in km
 const EARTH_RADIUS = 6371;
@@ -87,13 +88,9 @@ function Satellites({
   );
 }
 
-export function Earth({
-  starlinks,
-  onStarlinkClick,
-}: {
-  starlinks: Starlink[];
-  onStarlinkClick: (starlink: Starlink) => void;
-}) {
+export function Earth({ starlinks }: { starlinks: Starlink[] }) {
+  const router = useRouter();
+
   const [colorMap, normalMap, specularMap] = useLoader(TextureLoader, [
     EarthDayMap.src,
   ]);
@@ -140,7 +137,7 @@ export function Earth({
   const handleStarlinkClick = (id: string) => {
     const starlink = starlinks.find((starlink) => starlink.id === id);
     if (starlink === undefined) return;
-    onStarlinkClick(starlink);
+    router.push(`/starlink/${id}`);
   };
 
   return (

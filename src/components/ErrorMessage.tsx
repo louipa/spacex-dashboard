@@ -1,3 +1,3 @@
 export function ErrorMessage() {
-  return <div>Error</div>;
+  return <div>An error occurred while fetching the data.</div>;
 }

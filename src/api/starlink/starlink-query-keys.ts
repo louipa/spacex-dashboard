@@ -4,7 +4,7 @@ export const API_URL = "https://api.spacexdata.com/v4";
 export const starlinkQueryKeys = {
   all: ["starlinks"],
   details: () => [...starlinkQueryKeys.all, "detail"],
-  detail: (id: number) => [...starlinkQueryKeys.details(), id],
+  detail: (id: string) => [...starlinkQueryKeys.details(), id],
   pagination: (page: number) => [...starlinkQueryKeys.all, "pagination", page],
   infinite: () => [...starlinkQueryKeys.all, "infinite"],
 };
