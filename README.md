@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Starlink Dashboard
 
-## Getting Started
+A Dashboard for exploring SpaceX Starlink satellites.
 
-First, run the development server:
+Built in one day (spread across a month) as part of a cursus at IMT Atlantique.
+
+# Quick Start
+
+Prerequisites: Node.js ≥ 20. Recommended: pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
+# then open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- 3D Earth map (`@react-three/fiber` + `drei`)
+- Starlink detail page: position, orbit, launch, TLE, metadata
+- Dashboard: altitude chart (Chart.js), reactive table (React Table), CRT mode
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture
 
-## Learn More
+- **Next.js (app dir)**: main routes in `src/app/page.tsx`, `src/app/map/page.tsx`, `src/app/starlink/[id]/page.tsx`.
+  +- **Data & cache**: React Query (`src/api/starlink`)
+- **Key components**: `Earth`, `Table`, `Altitude`, `CRT Switch`, `Rocket`.
+- **Styling**: Tailwind + retro classes in `globals.css` and `crt.css`.
+- **Assets**: textures and visuals in `src/assets/`.
 
-To learn more about Next.js, take a look at the following resources:
+## Limitations / caveats
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- API data can be incomplete (null lat/long), so some entries are not plotted.
+- API data is also old and not updated.
+- 3D performance: be mindful of point density. Selecting the nearest Starlink could be improved by using a QuadTree instead of looping over them.
+- Limited accessibility for the 3D scene.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ADR (Architecture Decisions)
 
-## Deploy on Vercel
+Decisions are documented in `ADR/`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## AI Usage
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `ADR/AI Usage.md` for details.
+
+## Screenshots
+
+![Main page of the dashboard.](previews/preview.png)
+![3D Earth Visualization.](previews/preview2.png)
+![Starlink Details.](previews/preview3.png)
