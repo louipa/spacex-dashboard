@@ -7,7 +7,6 @@ import * as THREE from "three";
 
 import EarthDayMap from "@/assets/earth-texture.jpg";
 import { Starlink } from "@/api/starlink/starlink-query-keys";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 // Earth radius in km
 const EARTH_RADIUS = 6371;
@@ -19,6 +18,11 @@ const SATELLITE_DEFAULT_SCALE = 1;
 const SATELLITE_MAX_DISTANCE = 200; // max distance between satellite and mouse for hover effect
 const SATELLITE_COLOR = "cyan";
 const SATELLITE_COLOR_HOVER = "red";
+
+export type ViewState = {
+  position: [number, number, number];
+  target: [number, number, number];
+};
 
 // IA Generated function
 function latLonToCartesian(lat: number, lon: number, radius: number) {
@@ -58,13 +62,13 @@ function Satellites({
       m.compose(
         s.position,
         new THREE.Quaternion(),
-        new THREE.Vector3(scale, scale, scale)
+        new THREE.Vector3(scale, scale, scale),
       );
 
       meshRef.current!.setMatrixAt(i, m);
 
       const color = new THREE.Color(
-        hoveredId === s.id ? SATELLITE_COLOR_HOVER : SATELLITE_COLOR
+        hoveredId === s.id ? SATELLITE_COLOR_HOVER : SATELLITE_COLOR,
       );
 
       meshRef.current!.setColorAt(i, color);
@@ -88,15 +92,37 @@ function Satellites({
   );
 }
 
-export function Earth({ starlinks }: { starlinks: Starlink[] }) {
-  const router = useRouter();
+import { BrushPainter, BrushStroke } from "./BrushPainter";
 
+interface EarthProps {
+  starlinks: Starlink[];
+  isFollowing?: boolean;
+  followedView?: ViewState | null;
+  onViewChange?: (view: ViewState) => void;
+  brushEnabled?: boolean;
+  brushStrokes?: BrushStroke[];
+  onBrushStroke?: (stroke: BrushStroke) => void;
+  peerId?: string;
+  userColor?: string;
+}
+
+export function Earth({
+  starlinks,
+  isFollowing = false,
+  followedView = null,
+  onViewChange,
+  brushEnabled = false,
+  brushStrokes = [],
+  onBrushStroke,
+  peerId = "local",
+  userColor = "#00ff00",
+}: EarthProps) {
   const [colorMap, normalMap, specularMap] = useLoader(TextureLoader, [
     EarthDayMap.src,
   ]);
 
   const [closestStarlinkId, setClosestStarlinkId] = useState<string | null>(
-    null
+    null,
   );
 
   const starlinkPositions = useMemo(() => {
@@ -104,19 +130,40 @@ export function Earth({ starlinks }: { starlinks: Starlink[] }) {
       position: latLonToCartesian(
         starlink.latitude!,
         starlink.longitude!,
-        EARTH_RADIUS + starlink.height_km!
+        EARTH_RADIUS + starlink.height_km!,
       ),
       id: starlink.id,
     }));
   }, [starlinks]);
 
   const earthRef = useRef<THREE.Mesh>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const controlsRef = useRef<any>(null);
 
   const { pointer, camera } = useThree();
 
   useFrame(() => {
     if (earthRef.current === null) {
       return;
+    }
+
+    // Suivi d'un autre utilisateur : on applique sa vue locale
+    if (isFollowing && followedView && controlsRef.current) {
+      const [px, py, pz] = followedView.position;
+      const [tx, ty, tz] = followedView.target;
+
+      camera.position.set(px, py, pz);
+      controlsRef.current.target.set(tx, ty, tz);
+      controlsRef.current.update();
+    } else if (!isFollowing && controlsRef.current && onViewChange) {
+      // Mode normal : on publie notre vue courante pour que les autres puissent la suivre
+      const position = camera.position;
+      const target = controlsRef.current.target;
+
+      onViewChange({
+        position: [position.x, position.y, position.z],
+        target: [target.x, target.y, target.z],
+      });
     }
 
     const raycaster = new THREE.Raycaster();
@@ -137,7 +184,7 @@ export function Earth({ starlinks }: { starlinks: Starlink[] }) {
   const handleStarlinkClick = (id: string) => {
     const starlink = starlinks.find((starlink) => starlink.id === id);
     if (starlink === undefined) return;
-    router.push(`/starlink/${id}`);
+    // router.push(`/starlink/${id}`);
   };
 
   return (
@@ -154,6 +201,8 @@ export function Earth({ starlinks }: { starlinks: Starlink[] }) {
           roughness={0.7}
         />
         <OrbitControls
+          ref={controlsRef}
+          enabled={!isFollowing && !brushEnabled}
           enableZoom={true}
           enablePan={true}
           minDistance={9000}
@@ -168,6 +217,15 @@ export function Earth({ starlinks }: { starlinks: Starlink[] }) {
           />
         </group>
       </mesh>
+      {onBrushStroke && (
+        <BrushPainter
+          isEnabled={brushEnabled && !isFollowing}
+          onStroke={onBrushStroke}
+          remoteStrokes={brushStrokes}
+          peerId={peerId}
+          userColor={userColor}
+        />
+      )}
     </group>
   );
 }
